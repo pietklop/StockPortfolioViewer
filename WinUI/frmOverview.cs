@@ -98,6 +98,11 @@ namespace Dashboard
                     e.CellStyle.ForeColor = Color.Red;
                 else if (((string)e.Value).EndsWith("+"))
                     e.CellStyle.ForeColor = Color.LawnGreen;
+
+                // highlight the stock shown in btnStockDetails
+                var isinColIndex = dgvStockList.GetColumn(nameof(StockViewModel.Isin)).Index;
+                if (frmMain.SelectedStockIsin.HasValue() && (string)dgvStockList[isinColIndex, e.RowIndex].Value == frmMain.SelectedStockIsin)
+                    e.CellStyle.ForeColor = Color.FromArgb(0, 126, 249);
             }
 
             var lastUpdateColIndex = dgvStockList.GetColumn(nameof(StockViewModel.LastPriceChange)).Index;
