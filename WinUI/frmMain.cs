@@ -57,6 +57,21 @@ namespace Dashboard
 
         private void frmMain_Load(object sender, EventArgs e)
         {
+            RestoreWindowBounds();
+            ShowValuesFromDatabase();
+        }
+
+        private void RestoreWindowBounds()
+        {
+            var savedBounds = new Rectangle(Properties.UserSettings.Default.Location, Properties.UserSettings.Default.Size);
+
+            // the saved position can be on a monitor that is no longer connected => the window would open off-screen
+            if (!IsVisibleOnAnyScreen(savedBounds))
+            {
+                log.Warn($"Saved window bounds {savedBounds} are not visible on any screen, using the default position");
+                return;
+            }
+
             if (Properties.UserSettings.Default.Maximized)
             {
                 Location = Properties.UserSettings.Default.Location;
@@ -74,8 +89,19 @@ namespace Dashboard
                 Location = Properties.UserSettings.Default.Location;
                 Size = Properties.UserSettings.Default.Size;
             }
+        }
 
-            ShowValuesFromDatabase();
+        /// <summary>
+        /// True when a reasonable part of the window's title bar is on a screen, so the user can grab and move it
+        /// </summary>
+        private static bool IsVisibleOnAnyScreen(Rectangle bounds)
+        {
+            var titleBar = new Rectangle(bounds.X, bounds.Y, bounds.Width, SystemInformation.CaptionHeight);
+            return Screen.AllScreens.Any(s =>
+            {
+                var visible = Rectangle.Intersect(s.WorkingArea, titleBar);
+                return visible.Width >= 100 && visible.Height > 0;
+            });
         }
 
         private void ShowValuesFromDatabase()
