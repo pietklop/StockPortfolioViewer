@@ -33,7 +33,7 @@ namespace Imports.IBKR
                 var fields = fieldsList[lineNr];
 
                 var name = fields[nameColIndex];
-                if (name.Contains("- RIGHTS"))
+                if (name.Contains(" RIGHTS"))
                     continue; // skip, is not really a position but related to dividend
 
                 if (fields[0] == TradeImporter.currencyFirstColumnHeader)
