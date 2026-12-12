@@ -99,7 +99,8 @@ namespace Services.Ui
                 {
                     Name = $"{TransactionViewModel.SumOf} {new DateTime(2000, month, 1):MMMM} {year}",
                     NativeValue = monthlyTransactions.Sum(UserValue).FormatUserCurrency(),
-                    Quantity = monthlyTransactions.Sum(t => t.Quantity),
+                    Quantity = monthlyTransactions.Count,
+                    Costs = monthlyTransactions.Sum(t => t.UserCosts).FormatUserCurrency(),
                 });
                 monthlyTransactions.Clear();
             }
@@ -111,7 +112,8 @@ namespace Services.Ui
                 {
                     Name = $"{TransactionViewModel.AnnualSumOf} {year}",
                     NativeValue = annualTransactions.Sum(UserValue).FormatUserCurrency(),
-                    Quantity = annualTransactions.Sum(t => t.Quantity),
+                    Quantity = annualTransactions.Count,
+                    Costs = annualTransactions.Sum(t => t.UserCosts).FormatUserCurrency(),
                 });
                 annualTransactions.Clear();
             }
