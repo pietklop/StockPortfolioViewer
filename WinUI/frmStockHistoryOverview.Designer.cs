@@ -30,6 +30,7 @@ namespace Dashboard
         private void InitializeComponent()
         {
             this.dgvStockList = new System.Windows.Forms.DataGridView();
+            this.txtFilter = new System.Windows.Forms.TextBox();
             ((System.ComponentModel.ISupportInitialize)(this.dgvStockList)).BeginInit();
             this.SuspendLayout();
             // 
@@ -52,12 +53,22 @@ namespace Dashboard
             this.dgvStockList.ColumnHeaderMouseClick += new System.Windows.Forms.DataGridViewCellMouseEventHandler(this.dgvStockList_ColumnHeaderMouseClick);
             this.dgvStockList.SelectionChanged += new System.EventHandler(this.dgvStockList_SelectionChanged);
             // 
+            // txtFilter
+            // 
+            this.txtFilter.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.txtFilter.Location = new System.Drawing.Point(541, 122);
+            this.txtFilter.Name = "txtFilter";
+            this.txtFilter.Size = new System.Drawing.Size(100, 23);
+            this.txtFilter.TabIndex = 2;
+            this.txtFilter.KeyDown += new System.Windows.Forms.KeyEventHandler(this.txtFilter_KeyDown);
+            // 
             // frmStockHistoryOverview
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(7F, 15F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(46)))), ((int)(((byte)(51)))), ((int)(((byte)(73)))));
             this.ClientSize = new System.Drawing.Size(906, 659);
+            this.Controls.Add(this.txtFilter);
             this.Controls.Add(this.dgvStockList);
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.None;
             this.Name = "frmStockHistoryOverview";
@@ -65,11 +76,13 @@ namespace Dashboard
             this.Load += new System.EventHandler(this.frmStockHistoryOverview_Load);
             ((System.ComponentModel.ISupportInitialize)(this.dgvStockList)).EndInit();
             this.ResumeLayout(false);
+            this.PerformLayout();
 
         }
 
         #endregion
 
         private System.Windows.Forms.DataGridView dgvStockList;
+        private System.Windows.Forms.TextBox txtFilter;
     }
 }

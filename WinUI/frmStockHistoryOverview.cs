@@ -1,9 +1,11 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
 using Dashboard.Helpers;
 using Messages.UI.Overview;
+using Services;
 using Services.Ui;
 
 namespace Dashboard
@@ -12,22 +14,28 @@ namespace Dashboard
     {
         private readonly frmMain frmMain;
         private readonly StockHistoryOverviewService stockHistoryOverviewService;
+        private readonly StockService stockService;
+        private List<string> filteredIsins; // null => show all
+        private string orderedColumnName = nameof(StockHistoryViewModel.Name);
+        private SortOrder sortOrder = SortOrder.Ascending;
 
-        public frmStockHistoryOverview(frmMain frmMain, StockHistoryOverviewService stockHistoryOverviewService)
+        public frmStockHistoryOverview(frmMain frmMain, StockHistoryOverviewService stockHistoryOverviewService, StockService stockService)
         {
             this.frmMain = frmMain;
             this.stockHistoryOverviewService = stockHistoryOverviewService;
+            this.stockService = stockService;
             InitializeComponent();
         }
 
         private void frmStockHistoryOverview_Load(object sender, EventArgs e)
         {
             PopulateStockGrid();
+            txtFilter.Visible = dgvStockList.RowCount > 10; // no use to show with little number of stocks
         }
 
         private void PopulateStockGrid()
         {
-            var stockList = stockHistoryOverviewService.GetStockList();
+            var stockList = stockHistoryOverviewService.GetStockList(filteredIsins);
             dgvStockList.DataSource = stockList;
 
             // column configuration
@@ -38,6 +46,8 @@ namespace Dashboard
 
             dgvStockList.SetReadOnly();
             dgvStockList.SetVisualStyling();
+
+            dgvStockList.DoColumnOrdering(stockList, dgvStockList.GetColumn(orderedColumnName).Index, sortOrder);
         }
 
         private void dgvStockList_SelectionChanged(object sender, EventArgs e) => dgvStockList.ClearSelection();
@@ -79,8 +89,23 @@ namespace Dashboard
 
         private void dgvStockList_ColumnHeaderMouseClick(object sender, DataGridViewCellMouseEventArgs e)
         {
-            var stockList = stockHistoryOverviewService.GetStockList();
-            dgvStockList.DoColumnOrdering(stockList, e.ColumnIndex);
+            var columnName = dgvStockList.Columns[e.ColumnIndex].Name;
+            if (columnName == orderedColumnName) // same column => swap order
+                sortOrder = sortOrder == SortOrder.Ascending ? SortOrder.Descending : SortOrder.Ascending;
+            else
+                sortOrder = SortOrder.Ascending;
+
+            orderedColumnName = columnName;
+            PopulateStockGrid();
+        }
+
+        private void txtFilter_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.KeyCode != Keys.Enter || txtFilter.TextLength == 1) return;
+            filteredIsins = txtFilter.TextLength == 0
+                ? null
+                : stockService.GetStocks(txtFilter.Text).Select(s => s.Isin).ToList();
+            PopulateStockGrid();
         }
     }
 }

@@ -14,9 +14,9 @@ namespace Services.Ui
             this._stockCacheService = stockCacheService;
         }
 
-        public List<StockHistoryViewModel> GetStockList()
+        public List<StockHistoryViewModel> GetStockList(List<string> isins = null)
         {
-            var stocks = _stockCacheService.Stocks
+            var stocks = _stockCacheService.GetStocks(isins)
                 .Where(s => s.Transactions.Sum(t => t.Quantity) <= 0)
                 .ToList();
 
