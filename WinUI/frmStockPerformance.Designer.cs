@@ -105,7 +105,7 @@ namespace Dashboard
             dgvStocks.Name = "dgvStocks";
             dgvStocks.ReadOnly = true;
             dgvStocks.RowTemplate.Height = 25;
-            dgvStocks.Size = new System.Drawing.Size(680, 312);
+            dgvStocks.Size = new System.Drawing.Size(860, 312);
             dgvStocks.TabIndex = 8;
             dgvStocks.CellFormatting += dgvStocks_CellFormatting;
             dgvStocks.SelectionChanged += dgvStocks_SelectionChanged;

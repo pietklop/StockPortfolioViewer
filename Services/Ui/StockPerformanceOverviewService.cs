@@ -29,7 +29,7 @@ namespace Services.Ui
             var span = interval.ToTimeSpan();
 
             var tmpDateTo = dateTo;
-            for (int i = 0; i < 4; i++)
+            for (int i = 0; i < StockPerformanceOverviewModelHelper.PerformanceColumnNames.Length; i++)
             {
                 var tmpInterval = new Interval(tmpDateTo, span);
                 intervals.Add(tmpInterval);

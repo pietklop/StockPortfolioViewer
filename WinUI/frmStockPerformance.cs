@@ -64,36 +64,9 @@ namespace Dashboard
             dgvStocks.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.AllCells;
             var nameColumn = dgvStocks.GetColumn(nameof(StockPerformanceOverviewModel.Name));
             nameColumn.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
-            var t0Column = dgvStocks.GetColumn(nameof(StockPerformanceOverviewModel.PerformanceFractionT0));
-            var tMin1Column = dgvStocks.GetColumn(nameof(StockPerformanceOverviewModel.PerformanceFractionTMin1));
-            var tMin2Column = dgvStocks.GetColumn(nameof(StockPerformanceOverviewModel.PerformanceFractionTMin2));
-            var tMin3Column = dgvStocks.GetColumn(nameof(StockPerformanceOverviewModel.PerformanceFractionTMin3));
-            var today = DateTime.Today;
-            switch (performanceInterval) // todo, gebruik zelfde logica als in stockPerformanceOverviewService
-            {
-                case PerformanceInterval.Month:
-                    // if (today.Day <= 10) today = today.AddDays(-10);
-                    t0Column.HeaderText = today.GetMonthShort();
-                    tMin1Column.HeaderText = today.AddMonths(-1).GetMonthShort();
-                    tMin2Column.HeaderText = today.AddMonths(-2).GetMonthShort();
-                    tMin3Column.HeaderText = today.AddMonths(-3).GetMonthShort();
-                    break;
-                case PerformanceInterval.Quarter:
-                    // if (today.Month == 1) today = today.AddMonths(-1);
-                    t0Column.HeaderText = today.GetQuarterShort();
-                    tMin1Column.HeaderText = today.AddMonths(-3).GetQuarterShort();
-                    tMin2Column.HeaderText = today.AddMonths(-6).GetQuarterShort();
-                    tMin3Column.HeaderText = today.AddMonths(-9).GetQuarterShort();
-                    break;
-                case PerformanceInterval.Year:
-                    t0Column.HeaderText = today.Year.ToString();
-                    tMin1Column.HeaderText = today.AddYears(-1).Year.ToString();
-                    tMin2Column.HeaderText = today.AddYears(-2).Year.ToString();
-                    tMin3Column.HeaderText = today.AddYears(-3).Year.ToString();
-                    break;
-                default:
-                    throw new ArgumentOutOfRangeException();
-            }
+            nameColumn.MinimumWidth = 150;
+            for (int i = 0; i < StockPerformanceOverviewModelHelper.PerformanceColumnNames.Length; i++)
+                dgvStocks.GetColumn(StockPerformanceOverviewModelHelper.PerformanceColumnNames[i]).HeaderText = PeriodHeaderText(performanceInterval, i);
 
             dgvStocks.SetReadOnly();
             dgvStocks.SetVisualStyling();
@@ -106,6 +79,19 @@ namespace Dashboard
                 var toSort = list.Skip(nFixedRows).OrderByDescending(l => l.Value);
                 return list.Take(nFixedRows).Concat(toSort).ToList();
             }
+        }
+
+        // todo, gebruik zelfde logica als in stockPerformanceOverviewService
+        private static string PeriodHeaderText(PerformanceInterval interval, int periodsBack)
+        {
+            var today = DateTime.Today;
+            return interval switch
+            {
+                PerformanceInterval.Month => today.AddMonths(-periodsBack).GetMonthShort(),
+                PerformanceInterval.Quarter => today.AddMonths(-3 * periodsBack).GetQuarterShort(),
+                PerformanceInterval.Year => today.AddYears(-periodsBack).Year.ToString(),
+                _ => throw new ArgumentOutOfRangeException(nameof(interval), interval, null),
+            };
         }
 
         private bool MultipleStocks() => stockIsins?.Count != 1;
@@ -226,17 +212,13 @@ namespace Dashboard
 
         private void dgvStocks_CellFormatting(object sender, DataGridViewCellFormattingEventArgs e)
         {
-            var currencyRowIndexes = showValues ? Enumerable.Range(1, nFixedRows - 1).ToArray() : Array.Empty<int>();
-            if (e.ColumnIndex >= 3 && e.ColumnIndex <= 6 && currencyRowIndexes.Contains(e.RowIndex))
+            if (!StockPerformanceOverviewModelHelper.PerformanceColumnNames.Contains(dgvStocks.Columns[e.ColumnIndex].Name))
+                return;
+
+            var isCurrencyRow = showValues && e.RowIndex >= 1 && e.RowIndex < nFixedRows;
+            if (isCurrencyRow)
                 dgvStocks[e.ColumnIndex, e.RowIndex].Style.Format = "C0";
-            if (dgvStocks.Columns[e.ColumnIndex].Name == nameof(StockPerformanceOverviewModel.PerformanceFractionT0))
-                dgvStocks[e.ColumnIndex, e.RowIndex].ShowRedAtNegativeValue();
-            if (dgvStocks.Columns[e.ColumnIndex].Name == nameof(StockPerformanceOverviewModel.PerformanceFractionTMin1))
-                dgvStocks[e.ColumnIndex, e.RowIndex].ShowRedAtNegativeValue();
-            if (dgvStocks.Columns[e.ColumnIndex].Name == nameof(StockPerformanceOverviewModel.PerformanceFractionTMin2))
-                dgvStocks[e.ColumnIndex, e.RowIndex].ShowRedAtNegativeValue();
-            if (dgvStocks.Columns[e.ColumnIndex].Name == nameof(StockPerformanceOverviewModel.PerformanceFractionTMin3))
-                dgvStocks[e.ColumnIndex, e.RowIndex].ShowRedAtNegativeValue();
+            dgvStocks[e.ColumnIndex, e.RowIndex].ShowRedAtNegativeValue();
         }
     }
 
